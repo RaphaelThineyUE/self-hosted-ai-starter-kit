@@ -233,3 +233,15 @@ can:
   pro, the community and our team are ready to support with any challenges.
 - **Propose Ideas**: Have an idea for a feature or improvement? Let us know!
   We’re always eager to hear what you’d like to see next.
+
+Here are the URLs for each service:
+
+| Service | URL | Notes |
+|---|---|---|
+| **n8n** | http://localhost:5678 | Workflow automation UI |
+| **Open WebUI** | http://localhost:3000 | Chat UI for Ollama models |
+| **Ollama** | http://localhost:11434 | LLM API endpoint |
+| **Qdrant** | http://localhost:6333 | Vector DB (REST API + dashboard) |
+| **PostgreSQL** | `localhost:5432` | Database (TCP, not HTTP) |
+
+Qdrant also has a web dashboard at http://localhost:6333/dashboard.

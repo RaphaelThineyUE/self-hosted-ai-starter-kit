@@ -80,7 +80,7 @@ services:
       retries: 10
 
   n8n-import:
-    <<: *service-n8n
+    <<: *service-n8n 
     hostname: n8n-import
     container_name: n8n-import
     entrypoint: /bin/sh
