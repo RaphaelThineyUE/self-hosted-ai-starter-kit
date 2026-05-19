@@ -3,6 +3,7 @@ volumes:
   postgres_storage:
   ollama_storage:
   qdrant_storage:
+  open_webui_storage:
 
 networks:
   demo:
@@ -33,6 +34,17 @@ x-ollama: &service-ollama
     - 11434:11434
   volumes:
     - ollama_storage:/root/.ollama
+
+x-open-webui: &service-open-webui
+  image: ghcr.io/open-webui/open-webui:main
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 3000:8080
+  volumes:
+    - open_webui_storage:/app/backend/data
+  environment:
+    - OLLAMA_BASE_URL=http://ollama:11434
 
 x-init-ollama: &init-ollama
   image: ollama/ollama:latest
@@ -156,3 +168,24 @@ services:
     image: ollama/ollama:rocm
     depends_on:
      - ollama-gpu-amd
+
+  open-webui-cpu:
+    profiles: ["cpu"]
+    <<: *service-open-webui
+    container_name: open-webui
+    depends_on:
+      - ollama-cpu
+
+  open-webui-gpu:
+    profiles: ["gpu-nvidia"]
+    <<: *service-open-webui
+    container_name: open-webui
+    depends_on:
+      - ollama-gpu
+
+  open-webui-gpu-amd:
+    profiles: ["gpu-amd"]
+    <<: *service-open-webui
+    container_name: open-webui
+    depends_on:
+      - ollama-gpu-amd
