@@ -25,6 +25,10 @@ store with an comprehensive API
 ✅ [**PostgreSQL**](https://www.postgresql.org/) -  Workhorse of the Data
 Engineering world, handles large amounts of data safely.
 
+✅ [**Open WebUI**](https://openwebui.com/) - Local chat UI already wired to the Ollama service in this stack.
+
+✅ [**Supabase**](https://supabase.com/) - Local backend services including Auth, REST, Storage, Realtime, Meta, Kong, and Studio.
+
 ### What you can build
 
 ⭐️ **AI Agents** for scheduling appointments
@@ -44,6 +48,12 @@ git clone https://github.com/n8n-io/self-hosted-ai-starter-kit.git
 cd self-hosted-ai-starter-kit
 cp .env.example .env # you should update secrets and passwords inside
 ```
+
+Mutable service data is stored in bind mounts rooted at `D:/DockerVolumes` by
+default, which maps to `D:\DockerVolumes` on Windows Docker Desktop. Override
+`DOCKER_VOLUME_ROOT` in your `.env` file if you want a different host path.
+On WSL or Linux hosts, keep the Postgres data directories on a Linux-native
+filesystem because PostgreSQL needs `chmod` support during initialization.
 
 ### Running n8n using Docker Compose
 
@@ -125,6 +135,66 @@ After completing the installation steps above, simply follow the steps below to 
    console logs to check on the progress.
 
 To open n8n at any time, visit <http://localhost:5678/> in your browser.
+
+Open WebUI is available at <http://localhost:3000/> once the selected Ollama
+profile is up. The local Supabase API is exposed at <http://localhost:54321/>,
+Supabase Studio at <http://localhost:3001/>, and the direct Supabase Postgres
+port at `localhost:54322`.
+
+To verify the running stack from the repo root, run:
+
+```bash
+bash ./health-check.sh
+```
+
+### Service interactions
+
+```mermaid
+flowchart LR
+   User[Browser or API client]
+
+   subgraph AI[Local AI stack]
+      N8N[n8n]
+      WebUI[Open WebUI]
+      Ollama[Ollama]
+      Qdrant[Qdrant]
+      PgN8N[(Postgres for n8n)]
+   end
+
+   subgraph Supabase[Local Supabase stack]
+      Kong[Supabase Kong API gateway]
+      Studio[Supabase Studio]
+      Auth[Auth]
+      Rest[REST]
+      Realtime[Realtime]
+      Storage[Storage]
+      Meta[Postgres Meta]
+      PgSB[(Supabase Postgres)]
+   end
+
+   User -->|5678| N8N
+   User -->|3000| WebUI
+   User -->|54321| Kong
+   User -->|3001| Studio
+   User -->|54322| PgSB
+
+   WebUI --> Ollama
+   N8N --> Ollama
+   N8N --> Qdrant
+   N8N --> PgN8N
+
+   Studio --> Kong
+   Studio --> Meta
+   Meta --> PgSB
+   Kong --> Auth
+   Kong --> Rest
+   Kong --> Realtime
+   Kong --> Storage
+   Auth --> PgSB
+   Rest --> PgSB
+   Realtime --> PgSB
+   Storage --> PgSB
+```
 
 With your n8n instance, you’ll have access to over 400 integrations and a
 suite of basic and advanced AI nodes such as
